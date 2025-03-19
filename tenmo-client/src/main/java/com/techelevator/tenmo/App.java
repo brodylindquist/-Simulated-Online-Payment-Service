@@ -74,7 +74,7 @@ public class App {
             } else if (menuSelection == 3) {
                 tenmoService.viewPendingRequests();
             } else if (menuSelection == 4) {
-                tenmoService.sendBucks();
+                //tenmoService.sendBucks();
             } else if (menuSelection == 5) {
                 tenmoService.requestBucks();
             } else if (menuSelection == 0) {

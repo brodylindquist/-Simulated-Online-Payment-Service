@@ -36,9 +36,24 @@ public class TenmoService {
 
     }
 
-    public void sendBucks() {
-        // TODO Auto-generated method stub
-
+    public void sendBucks(BigDecimal amount, int toAccount, int fromAccount) {
+        boolean result = false;
+        try{
+            BigDecimal fromBalance = restClient.get()
+                    .uri(fromAccount + "/balance")
+                    .retrieve()
+                    .body(BigDecimal.class);
+            if (fromBalance.doubleValue() >= amount.doubleValue() /*&& toAccount != fromAccount && amount.doubleValue() > 0*/){
+                result = restClient.put()
+                        .uri(fromAccount + "/transfer/" + toAccount +"?amount=" + amount)
+                        .retrieve()
+                        .body(boolean.class);
+            } else {
+                System.out.println("Invalid Transfer");
+            }
+        }catch (RestClientResponseException | ResourceAccessException e) {
+            BasicLogger.log(e.getMessage());
+        }
     }
 
     public void requestBucks() {

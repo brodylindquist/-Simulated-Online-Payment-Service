@@ -1,0 +1,110 @@
+package com.techelevator.tenmo.dao;
+
+import com.techelevator.tenmo.exception.DaoException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.CannotGetJdbcConnectionException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.rowset.SqlRowSet;
+
+import javax.sql.DataSource;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+
+import com.techelevator.tenmo.model.Transfer;
+import com.techelevator.tenmo.dao.JdbcAccountDao;
+public class JdbcTransferDao {
+
+    private JdbcTemplate jdbcTemplate;
+    private JdbcAccountDao jdbcAccountDao;
+
+    public JdbcTransferDao(DataSource dataSource, JdbcAccountDao jdbcAccountDao){
+        this.jdbcTemplate = new JdbcTemplate(dataSource);
+        this.jdbcAccountDao = jdbcAccountDao;
+
+    }
+
+    public Transfer getTransferById(int id){
+        Transfer result = null;
+        String sql = "SELECT * FROM transfer WHERE transfer_id = ?;";
+        try {
+            SqlRowSet results = jdbcTemplate.queryForRowSet(sql, id);
+            if (results.next()) {
+                mapSqlRowToTransfer(results);
+            }
+        } catch (CannotGetJdbcConnectionException e) {
+            throw new DaoException("Unable to connect to server or database", e);
+        }
+        return result;
+    }
+    public Transfer[] getTransfers(int id){
+        ArrayList<Transfer> result = new ArrayList<>();
+        String sql = "SELECT * FROM transfer WHERE account_to = ? OR account_from = ?;";
+        try {
+            SqlRowSet sql_results = jdbcTemplate.queryForRowSet(sql, id, id);
+            while (sql_results.next()){
+                result.add(mapSqlRowToTransfer(sql_results));
+            }
+        } catch (CannotGetJdbcConnectionException e) {
+            throw new DaoException("Unable to connect to server or database", e);
+        }
+        return result.toArray(new Transfer[]{});
+    }
+    public BigDecimal getAmount(int accountId) {
+        BigDecimal amount = null;
+        String sql = "SELECT amount\n" +
+                "FROM transfer\n" +
+                "WHERE transfer_id = ?;";
+        try {
+            SqlRowSet results = jdbcTemplate.queryForRowSet(sql, accountId);
+            if (results.next()) {
+                amount = results.getBigDecimal("balance");
+            }
+        } catch (CannotGetJdbcConnectionException e) {
+            throw new DaoException("Unable to connect to server or database", e);
+        }
+        return amount;
+    }
+
+    public Transfer createTransfer(int type, int status, int toId, int fromId, BigDecimal amount){
+        String sql = "INSERT INTO transfer (transfer_type_id, transfer_status_id, account_to, account_from, amount)" +
+                "VALUES (?, ?, ?, ?, ?) RETURNING transfer_id;";
+        int result_id;
+        try{
+            result_id = jdbcTemplate.update(sql, type, status, toId, fromId, amount);
+        } catch (CannotGetJdbcConnectionException e){
+            throw new DaoException("Unable to connect to server or database", e);
+        } catch (DataIntegrityViolationException e){
+            throw new DaoException("Invalid Data Entry creating transfer", e);
+        }
+
+        return getTransferById(result_id);
+    }
+
+    public boolean doTransfer(Transfer transfer){
+        boolean result =  false;
+        String sql = "UPDATE account SET balance = ? WHERE account_id = ?;";
+        try{
+            BigDecimal updatedFromAccountBalance = jdbcAccountDao.getBalance(transfer.getFromAccount()).subtract(transfer.getAmount());
+            BigDecimal updatedToAccountBalance = jdbcAccountDao.getBalance(transfer.getToAccount()).add(transfer.getAmount());
+            //jdbcTemplate.update(sql, updatedFromAccountBalance, transfer.getFromAccount());
+            //jdbcTemplate.update(sql, updatedToAccountBalance, transfer.getToAccount());
+            transfer.setStatus("Approved");
+            result = true;
+        } catch (CannotGetJdbcConnectionException e){
+            throw new DaoException("Unable to connect to server or database", e);
+        } catch (DataIntegrityViolationException e){
+            throw new DaoException("Invalid Data Entry doing transfer", e);
+        }
+        return result;
+    }
+
+    public Transfer mapSqlRowToTransfer(SqlRowSet sqlResult){
+        return new Transfer(sqlResult.getInt("transfer_id"),
+                sqlResult.getString("transfer_type_id"),
+                sqlResult.getString("transfer_status_id"),
+                sqlResult.getInt("account_to"),
+                sqlResult.getInt("account_from"),
+                sqlResult.getBigDecimal("amount"));
+
+    }
+}
