@@ -4,12 +4,14 @@ import com.techelevator.tenmo.model.AuthenticatedUser;
 import com.techelevator.tenmo.model.UserCredentials;
 import com.techelevator.tenmo.services.AuthenticationService;
 import com.techelevator.tenmo.services.ConsoleService;
+import com.techelevator.tenmo.services.TenmoService;
 
 public class App {
 
     private static final String API_BASE_URL = "http://localhost:8080/";
 
     private final ConsoleService consoleService = new ConsoleService();
+    private final TenmoService tenmoService = new TenmoService();
     private final AuthenticationService authenticationService = new AuthenticationService(API_BASE_URL);
 
     private AuthenticatedUser currentUser;
@@ -66,15 +68,15 @@ public class App {
             consoleService.printMainMenu();
             menuSelection = consoleService.promptForMenuSelection("Please choose an option: ");
             if (menuSelection == 1) {
-                viewCurrentBalance();
+                tenmoService.viewCurrentBalance(currentUser.getUser().getId());
             } else if (menuSelection == 2) {
-                viewTransferHistory();
+                tenmoService.viewTransferHistory();
             } else if (menuSelection == 3) {
-                viewPendingRequests();
+                tenmoService.viewPendingRequests();
             } else if (menuSelection == 4) {
-                sendBucks();
+                tenmoService.sendBucks();
             } else if (menuSelection == 5) {
-                requestBucks();
+                tenmoService.requestBucks();
             } else if (menuSelection == 0) {
                 continue;
             } else {
@@ -84,29 +86,6 @@ public class App {
         }
     }
 
-	private void viewCurrentBalance() {
-		// TODO Auto-generated method stub
-		
-	}
 
-	private void viewTransferHistory() {
-		// TODO Auto-generated method stub
-		
-	}
-
-	private void viewPendingRequests() {
-		// TODO Auto-generated method stub
-		
-	}
-
-	private void sendBucks() {
-		// TODO Auto-generated method stub
-		
-	}
-
-	private void requestBucks() {
-		// TODO Auto-generated method stub
-		
-	}
 
 }
