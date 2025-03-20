@@ -1,10 +1,13 @@
 package com.techelevator.tenmo;
 
 import com.techelevator.tenmo.model.AuthenticatedUser;
+import com.techelevator.tenmo.model.Transfer;
 import com.techelevator.tenmo.model.UserCredentials;
 import com.techelevator.tenmo.services.AuthenticationService;
 import com.techelevator.tenmo.services.ConsoleService;
 import com.techelevator.tenmo.services.TenmoService;
+
+import java.math.BigDecimal;
 
 public class App {
 
@@ -68,13 +71,18 @@ public class App {
             consoleService.printMainMenu();
             menuSelection = consoleService.promptForMenuSelection("Please choose an option: ");
             if (menuSelection == 1) {
-                tenmoService.viewCurrentBalance(currentUser.getUser().getId());
+                BigDecimal currentBalance = tenmoService.viewCurrentBalance(currentUser.getUser().getId());
+                System.out.println("Your current account balance is: $" + currentBalance);
             } else if (menuSelection == 2) {
                 tenmoService.viewTransferHistory();
             } else if (menuSelection == 3) {
                 tenmoService.viewPendingRequests();
             } else if (menuSelection == 4) {
-                //tenmoService.sendBucks();
+                int toAccount = consoleService.promptForInt("Which account would you like to transfer to? ");
+                BigDecimal amount = consoleService.promptForBigDecimal("What is the amount? ");
+                Transfer transfer = new Transfer(2, 2, toAccount, tenmoService.getAccountNumberFromUser(currentUser.getUser().getId()), amount);
+                tenmoService.sendBucks(transfer, currentUser);
+                System.out.println("Sending $" + amount + " to " + toAccount);
             } else if (menuSelection == 5) {
                 tenmoService.requestBucks();
             } else if (menuSelection == 0) {

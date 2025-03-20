@@ -5,8 +5,8 @@ import java.math.BigDecimal;
 public class Transfer {
 
     private int id;
-    private String type;
-    private String status;
+    private int type;
+    private int status;
     private int toAccount;
     private int fromAccount;
     private BigDecimal amount;
@@ -15,15 +15,15 @@ public class Transfer {
         return id;
     }
 
-    public String getType() {
+    public int getType() {
         return type;
     }
 
-    public String getStatus() {
+    public int getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(int status) {
         this.status = status;
     }
 
@@ -38,7 +38,7 @@ public class Transfer {
         return amount;
     }
 
-    public Transfer(int id, String type, String status, int toAccount, int fromAccount, BigDecimal amount){
+    public Transfer(int id, int type, int status, int toAccount, int fromAccount, BigDecimal amount){
         this.type = type;
         this.status = status;
         this.toAccount = toAccount;

@@ -65,19 +65,21 @@ public class JdbcTransferDao {
         return amount;
     }
 
-    public Transfer createTransfer(int type, int status, int toId, int fromId, BigDecimal amount){
-        String sql = "INSERT INTO transfer (transfer_type_id, transfer_status_id, account_to, account_from, amount)" +
+    public Transfer createTransfer(Transfer transfer){
+        Transfer newTransfer = null;
+        String sql = "INSERT INTO transfer (transfer_type_id, transfer_status_id, account_to, account_from, amount) " +
                 "VALUES (?, ?, ?, ?, ?) RETURNING transfer_id;";
         int result_id;
         try{
-            result_id = jdbcTemplate.update(sql, type, status, toId, fromId, amount);
+            result_id = jdbcTemplate.queryForObject(sql, int.class, transfer.getType(), transfer.getStatus(), transfer.getToAccount(), transfer.getFromAccount(), transfer.getAmount());
+            newTransfer = getTransferById(result_id);
         } catch (CannotGetJdbcConnectionException e){
             throw new DaoException("Unable to connect to server or database", e);
         } catch (DataIntegrityViolationException e){
             throw new DaoException("Invalid Data Entry creating transfer", e);
         }
 
-        return getTransferById(result_id);
+        return newTransfer;
     }
 
     public boolean doTransfer(Transfer transfer){
@@ -88,7 +90,7 @@ public class JdbcTransferDao {
             BigDecimal updatedToAccountBalance = jdbcAccountDao.getBalance(transfer.getToAccount()).add(transfer.getAmount());
             //jdbcTemplate.update(sql, updatedFromAccountBalance, transfer.getFromAccount());
             //jdbcTemplate.update(sql, updatedToAccountBalance, transfer.getToAccount());
-            transfer.setStatus("Approved");
+            transfer.setStatus(2);
             result = true;
         } catch (CannotGetJdbcConnectionException e){
             throw new DaoException("Unable to connect to server or database", e);
@@ -100,8 +102,8 @@ public class JdbcTransferDao {
 
     public Transfer mapSqlRowToTransfer(SqlRowSet sqlResult){
         return new Transfer(sqlResult.getInt("transfer_id"),
-                sqlResult.getString("transfer_type_id"),
-                sqlResult.getString("transfer_status_id"),
+                sqlResult.getInt("transfer_type_id"),
+                sqlResult.getInt("transfer_status_id"),
                 sqlResult.getInt("account_to"),
                 sqlResult.getInt("account_from"),
                 sqlResult.getBigDecimal("amount"));

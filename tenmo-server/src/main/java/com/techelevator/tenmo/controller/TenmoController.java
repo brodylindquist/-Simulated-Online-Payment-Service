@@ -30,9 +30,14 @@ public class TenmoController {
         return jdbcAccountDao.getBalance(userId);
     }
 
-    @RequestMapping (path = "/{fromId}/transfer/{toId}", method = RequestMethod.POST)
-    public boolean transfer(@PathVariable int toId, @PathVariable int fromId, @RequestParam BigDecimal amount){
-       return jdbcTransferDao.doTransfer(jdbcTransferDao.createTransfer(1, 1, toId, fromId, amount));
+    @RequestMapping (path = "/{userId}/account", method = RequestMethod.GET)
+    public int getAccountNumber(@PathVariable int userId) {
+        return jdbcAccountDao.getAccountIdFromUser(userId);
+    }
+
+    @RequestMapping (path = "/transfer", method = RequestMethod.POST)
+    public Transfer createNewTransfer(@RequestBody Transfer transfer){
+       return jdbcTransferDao.createTransfer(transfer);
     }
 
     @RequestMapping (path = "/{userId}/transferlist", method = RequestMethod.GET)
