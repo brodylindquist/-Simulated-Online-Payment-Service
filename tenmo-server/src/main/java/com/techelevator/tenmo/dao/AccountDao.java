@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 public interface AccountDao {
 
-    int getAccountIdFromUser(int userId);
+    int[] getAccountIdFromUser(int userId);
 
     BigDecimal getBalance(int accountId);
 }

@@ -7,6 +7,7 @@ import com.techelevator.tenmo.services.AuthenticationService;
 import com.techelevator.tenmo.services.ConsoleService;
 import com.techelevator.tenmo.services.TenmoService;
 
+import java.io.Console;
 import java.math.BigDecimal;
 
 public class App {
@@ -78,9 +79,12 @@ public class App {
             } else if (menuSelection == 3) {
                 tenmoService.viewPendingRequests();
             } else if (menuSelection == 4) {
+                tenmoService.displayOwnAccounts(currentUser.getUser());
+                int fromAccount = consoleService.promptForInt("Which account would you like to transfer from? ");
+                tenmoService.displayAccounts();
                 int toAccount = consoleService.promptForInt("Which account would you like to transfer to? ");
                 BigDecimal amount = consoleService.promptForBigDecimal("What is the amount? ");
-                Transfer transfer = new Transfer(2, 2, toAccount, tenmoService.getAccountNumberFromUser(currentUser.getUser().getId()), amount);
+                Transfer transfer = new Transfer(2, 2, toAccount, fromAccount, amount);
                 tenmoService.sendBucks(transfer, currentUser);
                 System.out.println("Sending $" + amount + " to " + toAccount);
             } else if (menuSelection == 5) {

@@ -1,15 +1,16 @@
 package com.techelevator.tenmo.controller;
 
-import com.techelevator.tenmo.dao.AccountDao;
-import com.techelevator.tenmo.dao.JdbcAccountDao;
-import com.techelevator.tenmo.dao.JdbcTransferDao;
-import com.techelevator.tenmo.dao.UserDao;
+import com.techelevator.tenmo.dao.*;
+import com.techelevator.tenmo.model.Account;
 import com.techelevator.tenmo.model.Transfer;
+import com.techelevator.tenmo.model.User;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import javax.sql.DataSource;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 public class TenmoController {
@@ -18,11 +19,13 @@ public class TenmoController {
     private AccountDao accountDao;
     private JdbcAccountDao jdbcAccountDao;
     private JdbcTransferDao jdbcTransferDao;
+    private JdbcUserDao jdbcUserDao;
     private UserDao userDao;
 
     public TenmoController(DataSource dataSource) {
         this.jdbcAccountDao = new JdbcAccountDao(dataSource);
         this.jdbcTransferDao = new JdbcTransferDao(dataSource, this.jdbcAccountDao);
+        this.jdbcUserDao = new JdbcUserDao(new JdbcTemplate(dataSource));
     }
 
     @RequestMapping (path = "/{userId}/balance", method = RequestMethod.GET)
@@ -30,8 +33,8 @@ public class TenmoController {
         return jdbcAccountDao.getBalance(userId);
     }
 
-    @RequestMapping (path = "/{userId}/account", method = RequestMethod.GET)
-    public int getAccountNumber(@PathVariable int userId) {
+    @RequestMapping (path = "/{userId}/accounts", method = RequestMethod.GET)
+    public int[] getAccountNumber(@PathVariable int userId) {
         return jdbcAccountDao.getAccountIdFromUser(userId);
     }
 
@@ -43,5 +46,21 @@ public class TenmoController {
     @RequestMapping (path = "/{userId}/transferlist", method = RequestMethod.GET)
     public Transfer[] transferList(@PathVariable int userId){
         return jdbcTransferDao.getTransfers(userId);
+    }
+
+    @RequestMapping (path = "/listaccounts", method = RequestMethod.GET)
+    public Account[] listAccounts(){
+        return jdbcAccountDao.listAccounts();
+    }
+
+    @RequestMapping (path = "/listusers", method = RequestMethod.GET)
+    public User[] listUsers(){
+        return jdbcUserDao.getUsers().toArray(new User[0]);
+    }
+
+    @RequestMapping (path = "/accounts/{accountid}", method = RequestMethod.GET)
+    public Account getAccountById(@PathVariable int accountid){
+        Account result =  jdbcAccountDao.getAccountById(accountid);
+        return result;
     }
 }
