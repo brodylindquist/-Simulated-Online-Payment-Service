@@ -49,6 +49,20 @@ public class JdbcTransferDao {
         }
         return result.toArray(new Transfer[]{});
     }
+
+    public Transfer[] getAllTransfers(){
+        ArrayList<Transfer> result = new ArrayList<>();
+        String sql = "SELECT * FROM transfer";
+        try {
+            SqlRowSet sql_results = jdbcTemplate.queryForRowSet(sql);
+            while (sql_results.next()){
+                result.add(mapSqlRowToTransfer(sql_results));
+            }
+        } catch (CannotGetJdbcConnectionException e) {
+            throw new DaoException("Unable to connect to server or database", e);
+        }
+        return result.toArray(new Transfer[]{});
+    }
     public BigDecimal getAmount(int accountId) {
         BigDecimal amount = null;
         String sql = "SELECT amount\n" +
@@ -101,6 +115,21 @@ public class JdbcTransferDao {
         }
         return result;
     }
+
+    public void updateTransfer(Transfer transfer){
+        String sql = "UPDATE transfer SET transfer_status_id = ? WHERE transfer_id = ?";
+        try{
+            jdbcTemplate.update(sql, transfer.getStatus(), transfer.getId());
+            System.out.println("status "+transfer.getStatus());
+            if (transfer.getStatus() == 2);
+            doTransfer(transfer);
+        } catch (CannotGetJdbcConnectionException e){
+            throw new DaoException("Unable to connect to server or database", e);
+        } catch (DataIntegrityViolationException e){
+            throw new DaoException("Invalid Data Entry doing transfer", e);
+        }
+    }
+
 
     public Transfer mapSqlRowToTransfer(SqlRowSet sqlResult){
         return new Transfer(sqlResult.getInt("transfer_id"),

@@ -58,6 +58,11 @@ public class TenmoController {
         return jdbcUserDao.getUsers().toArray(new User[0]);
     }
 
+    @RequestMapping (path = "/listtransfers", method = RequestMethod.GET)
+    public Transfer[] listTransfers(){
+        return jdbcTransferDao.getAllTransfers();
+    }
+
     @RequestMapping (path = "/accounts/{accountid}", method = RequestMethod.GET)
     public Account getAccountById(@PathVariable int accountid){
         Account result =  jdbcAccountDao.getAccountById(accountid);
@@ -67,6 +72,26 @@ public class TenmoController {
     @RequestMapping (path = "/transfer/{transferid}", method = RequestMethod.GET)
     public Transfer getTransferById(@PathVariable int transferid) {
         Transfer result = jdbcTransferDao.getTransferById(transferid);
+        return result;
+    }
+
+    @RequestMapping (path = "/transfer/{transferid}/approve", method = RequestMethod.PUT)
+    public boolean doPendingTransfer(@PathVariable int transferid){
+        Boolean result = false;
+        if (jdbcTransferDao.getTransferById(transferid).getStatus() == 1){
+            Transfer transfer = jdbcTransferDao.getTransferById(transferid);
+            jdbcTransferDao.updateTransfer(transfer);
+        }
+        return result;
+    }
+
+    @RequestMapping (path = "/transfer/{transferid}/deny", method = RequestMethod.PUT)
+    public boolean denyPendingTransfer(@PathVariable int transferid){
+        Boolean result = false;
+        if (jdbcTransferDao.getTransferById(transferid).getStatus() == 1){
+             Transfer transfer = jdbcTransferDao.getTransferById(transferid);
+            jdbcTransferDao.updateTransfer(transfer);
+        }
         return result;
     }
 }

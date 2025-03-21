@@ -69,14 +69,16 @@ public class Transfer {
     }
 
     public void viewTransferDetails() {
+        String statusString = status == 1 ? "Pending" : "Approved";
+        String typeString = type == 1 ? "Request" : "Send";
         System.out.println("--------------------------------------------");
         System.out.println("Transfer Details");
         System.out.println("--------------------------------------------");
         System.out.println("Id: " + id);
         System.out.println("From: " + fromAccount);
         System.out.println("To: " + toAccount);
-        System.out.println("Type: " + type);
-        System.out.println("Status: " + status);
+        System.out.println("Type: " + typeString);
+        System.out.println("Status: " + statusString);
         System.out.println("Amount: $" + amount);
     }
 }

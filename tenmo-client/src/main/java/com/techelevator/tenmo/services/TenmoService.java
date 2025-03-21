@@ -12,7 +12,9 @@ import org.springframework.web.client.RestClientResponseException;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 public class TenmoService {
 
@@ -41,7 +43,9 @@ public class TenmoService {
                     .retrieve()
                     .body(Transfer[].class);
             for (Transfer transfer : transferList) {
-                System.out.println(transfer.toString(accountId));
+                if (transfer.getStatus() == 2) {
+                    System.out.println(transfer.toString(accountId));
+                }
             }
         } catch (RestClientResponseException | ResourceAccessException e) {
             BasicLogger.log(e.getMessage());
@@ -62,16 +66,61 @@ public class TenmoService {
         return transfer;
     }
 
-    public void viewPendingRequests() {
-        // TODO Auto-generated method stub
+    public void viewPendingRequests(User user) {
+        System.out.println("Id\t\tOrigin\t\tAmount");
+        System.out.println("--------------------------------");
+        Transfer[] transferList = null;
+        transferList = restClient.get()
+                .uri( "/listtransfers")
+                .retrieve()
+                .body(Transfer[].class);
+        int[] fromUser = getAccountNumbersFromUser(user.getId());
+        boolean anyPending = false;
+        for (Transfer transfer : transferList) {
+            boolean fromAccountIsUser = false;
+            for (int accountId : fromUser){
+                if (accountId == transfer.getFromAccount()) {
+                    fromAccountIsUser = true;
+                    break;
+                }
+            }
+            if (transfer.getStatus() == 1 && transfer.getType() == 1 && fromAccountIsUser) {
+                System.out.println(transfer.toString(transfer.getToAccount()));
+                anyPending = true;
+            }
+        }
+        if (anyPending){
+            int pendingTransfer = -1;
+            pendingTransfer = consoleService.promptForInt("Please enter transfer ID to approve or deny (0 to cancel): ");
+                while(pendingTransfer != 0) {
+                    viewTransferById(pendingTransfer).setStatus(2);
+                    String approval = "";
+                    while ( !( approval.equalsIgnoreCase("y") || approval.equalsIgnoreCase("n") ) ) {
+                        approval = consoleService.promptForString("Approve this transfer? (y/n): ");
+                    }
+                    try{
+                        if (approval.equalsIgnoreCase("y")) {
+                            Boolean x = restClient.put()
+                                    .uri("/transfer/" + pendingTransfer + "/approve")
+                                    .retrieve()
+                                    .body(Boolean.class);
+                        } else {
+                            Boolean x = restClient.put()
+                                    .uri("/transfer/" + pendingTransfer + "/deny")
+                                    .retrieve()
+                                    .body(Boolean.class);
+                        }
 
+                    }catch (RestClientResponseException | ResourceAccessException e) {
+                        BasicLogger.log(e.getMessage());
+                    }
+                    pendingTransfer = consoleService.promptForInt("Please enter transfer ID to approve or deny (0 to cancel): ");
+                }
+        }
     }
 
-    public Transfer sendBucks(Transfer transfer, AuthenticatedUser currentUser) {
+    public Transfer sendBucks(Transfer transfer) {
         Transfer result = null;
-        /*if (transfer.getFromAccount() == transfer.getToAccount()){
-            return null;
-        }*/
         try{
             BigDecimal fromBalance = viewCurrentBalance(transfer.getFromAccount());
             if ((fromBalance.doubleValue() >= transfer.getAmount().doubleValue()) && (transfer.getToAccount() != transfer.getFromAccount()) && (transfer.getAmount().doubleValue() > 0)){
@@ -88,11 +137,6 @@ public class TenmoService {
             BasicLogger.log(e.getMessage());
         }
         return result;
-    }
-
-    public void requestBucks() {
-        // TODO Auto-generated method stub
-
     }
 
     public  int[] getAccountNumbersFromUser(int userId) {
@@ -139,5 +183,9 @@ public class TenmoService {
                 System.out.println(account.getAccountId() + "\t\t" + account.getBalance());
             }
         }
+    }
+
+    public void createAccount(){
+        //todo
     }
 }

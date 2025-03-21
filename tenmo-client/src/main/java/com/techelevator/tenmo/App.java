@@ -7,7 +7,6 @@ import com.techelevator.tenmo.services.AuthenticationService;
 import com.techelevator.tenmo.services.ConsoleService;
 import com.techelevator.tenmo.services.TenmoService;
 
-import java.io.Console;
 import java.math.BigDecimal;
 
 public class App {
@@ -91,7 +90,7 @@ public class App {
                     continue;
                 }
             } else if (menuSelection == 3) {
-                tenmoService.viewPendingRequests();
+                tenmoService.viewPendingRequests(currentUser.getUser());
             } else if (menuSelection == 4) {
                 tenmoService.displayOwnAccounts(currentUser.getUser());
                 int fromAccount = consoleService.promptForInt("Which account would you like to transfer from? ");
@@ -99,10 +98,17 @@ public class App {
                 int toAccount = consoleService.promptForInt("Which account would you like to transfer to? ");
                 BigDecimal amount = consoleService.promptForBigDecimal("What is the amount? ");
                 Transfer transfer = new Transfer(2, 2, toAccount, fromAccount, amount);
-                tenmoService.sendBucks(transfer, currentUser);
+                tenmoService.sendBucks(transfer);
                 System.out.println("Sending $" + amount + " to " + toAccount);
             } else if (menuSelection == 5) {
-                tenmoService.requestBucks();
+                tenmoService.displayOwnAccounts(currentUser.getUser());
+                int toAccount = consoleService.promptForInt("Which account would you like to send to? ");
+                tenmoService.displayOtherAccounts(currentUser.getUser());
+                int fromAccount = consoleService.promptForInt("Which account would you like to request from? ");
+                BigDecimal amount = consoleService.promptForBigDecimal("What is the amount? ");
+                tenmoService.sendBucks(new Transfer(1, 1, toAccount, fromAccount, amount));
+            }else if (menuSelection == 6) {
+                tenmoService.createAccount();
             } else if (menuSelection == 0) {
                 continue;
             } else {
@@ -110,6 +116,7 @@ public class App {
             }
             consoleService.pause();
         }
+
     }
 
 
