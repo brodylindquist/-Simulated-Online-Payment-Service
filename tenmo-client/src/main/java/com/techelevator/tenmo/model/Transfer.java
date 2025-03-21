@@ -45,4 +45,38 @@ public class Transfer {
         this.fromAccount = fromAccount;
         this.amount = amount;
     }
+
+    public Transfer(int id, int type, int status, int toAccount, int fromAccount, BigDecimal amount) {
+        this.id = id;
+        this.type = type;
+        this.status = status;
+        this.toAccount = toAccount;
+        this.fromAccount = fromAccount;
+        this.amount = amount;
+    }
+
+    public Transfer () {
+    }
+
+    public String toString(int currentAccount) {
+        String toFrom = "to";
+        int otherAccount = toAccount;
+        if (currentAccount == toAccount) {
+            toFrom = "from";
+            otherAccount = fromAccount;
+        }
+        return id + "\t" + toFrom + ": " + otherAccount + "\t$" + amount;
+    }
+
+    public void viewTransferDetails() {
+        System.out.println("--------------------------------------------");
+        System.out.println("Transfer Details");
+        System.out.println("--------------------------------------------");
+        System.out.println("Id: " + id);
+        System.out.println("From: " + fromAccount);
+        System.out.println("To: " + toAccount);
+        System.out.println("Type: " + type);
+        System.out.println("Status: " + status);
+        System.out.println("Amount: $" + amount);
+    }
 }

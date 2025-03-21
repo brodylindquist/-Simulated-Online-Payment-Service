@@ -28,9 +28,9 @@ public class TenmoController {
         this.jdbcUserDao = new JdbcUserDao(new JdbcTemplate(dataSource));
     }
 
-    @RequestMapping (path = "/{userId}/balance", method = RequestMethod.GET)
-    public BigDecimal getCurrentBalance(@PathVariable int userId) {
-        return jdbcAccountDao.getBalance(userId);
+    @RequestMapping (path = "/{accountId}/balance", method = RequestMethod.GET)
+    public BigDecimal getCurrentBalance(@PathVariable int accountId) {
+        return jdbcAccountDao.getBalance(accountId);
     }
 
     @RequestMapping (path = "/{userId}/accounts", method = RequestMethod.GET)
@@ -43,9 +43,9 @@ public class TenmoController {
        return jdbcTransferDao.createTransfer(transfer);
     }
 
-    @RequestMapping (path = "/{userId}/transferlist", method = RequestMethod.GET)
-    public Transfer[] transferList(@PathVariable int userId){
-        return jdbcTransferDao.getTransfers(userId);
+    @RequestMapping (path = "/{accountId}/transferlist", method = RequestMethod.GET)
+    public Transfer[] transferList(@PathVariable int accountId){
+        return jdbcTransferDao.getTransfers(accountId);
     }
 
     @RequestMapping (path = "/listaccounts", method = RequestMethod.GET)
@@ -61,6 +61,12 @@ public class TenmoController {
     @RequestMapping (path = "/accounts/{accountid}", method = RequestMethod.GET)
     public Account getAccountById(@PathVariable int accountid){
         Account result =  jdbcAccountDao.getAccountById(accountid);
+        return result;
+    }
+
+    @RequestMapping (path = "/transfer/{transferid}", method = RequestMethod.GET)
+    public Transfer getTransferById(@PathVariable int transferid) {
+        Transfer result = jdbcTransferDao.getTransferById(transferid);
         return result;
     }
 }

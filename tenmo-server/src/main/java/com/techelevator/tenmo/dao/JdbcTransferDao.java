@@ -24,23 +24,23 @@ public class JdbcTransferDao {
     }
 
     public Transfer getTransferById(int id){
-        Transfer result = null;
+        Transfer transfer = null;
         String sql = "SELECT * FROM transfer WHERE transfer_id = ?;";
         try {
             SqlRowSet results = jdbcTemplate.queryForRowSet(sql, id);
             if (results.next()) {
-                mapSqlRowToTransfer(results);
+                transfer = mapSqlRowToTransfer(results);
             }
         } catch (CannotGetJdbcConnectionException e) {
             throw new DaoException("Unable to connect to server or database", e);
         }
-        return result;
+        return transfer;
     }
-    public Transfer[] getTransfers(int id){
+    public Transfer[] getTransfers(int accountId){
         ArrayList<Transfer> result = new ArrayList<>();
         String sql = "SELECT * FROM transfer WHERE account_to = ? OR account_from = ?;";
         try {
-            SqlRowSet sql_results = jdbcTemplate.queryForRowSet(sql, id, id);
+            SqlRowSet sql_results = jdbcTemplate.queryForRowSet(sql, accountId, accountId);
             while (sql_results.next()){
                 result.add(mapSqlRowToTransfer(sql_results));
             }
@@ -73,6 +73,7 @@ public class JdbcTransferDao {
         try{
             result_id = jdbcTemplate.queryForObject(sql, int.class, transfer.getType(), transfer.getStatus(), transfer.getToAccount(), transfer.getFromAccount(), transfer.getAmount());
             newTransfer = getTransferById(result_id);
+            boolean isApproved = doTransfer(newTransfer);
         } catch (CannotGetJdbcConnectionException e){
             throw new DaoException("Unable to connect to server or database", e);
         } catch (DataIntegrityViolationException e){
@@ -85,17 +86,18 @@ public class JdbcTransferDao {
     public boolean doTransfer(Transfer transfer){
         boolean result =  false;
         String sql = "UPDATE account SET balance = ? WHERE account_id = ?;";
-        try{
+        if (transfer.getStatus() == 2) {
             BigDecimal updatedFromAccountBalance = jdbcAccountDao.getBalance(transfer.getFromAccount()).subtract(transfer.getAmount());
             BigDecimal updatedToAccountBalance = jdbcAccountDao.getBalance(transfer.getToAccount()).add(transfer.getAmount());
-            //jdbcTemplate.update(sql, updatedFromAccountBalance, transfer.getFromAccount());
-            //jdbcTemplate.update(sql, updatedToAccountBalance, transfer.getToAccount());
-            transfer.setStatus(2);
-            result = true;
-        } catch (CannotGetJdbcConnectionException e){
-            throw new DaoException("Unable to connect to server or database", e);
-        } catch (DataIntegrityViolationException e){
-            throw new DaoException("Invalid Data Entry doing transfer", e);
+            try{
+                jdbcTemplate.update(sql, updatedFromAccountBalance, transfer.getFromAccount());
+                jdbcTemplate.update(sql, updatedToAccountBalance, transfer.getToAccount());
+                result = true;
+            } catch (CannotGetJdbcConnectionException e){
+                throw new DaoException("Unable to connect to server or database", e);
+            } catch (DataIntegrityViolationException e){
+                throw new DaoException("Invalid Data Entry doing transfer", e);
+            }
         }
         return result;
     }

@@ -11,6 +11,8 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 public class TenmoService {
 
@@ -18,11 +20,11 @@ public class TenmoService {
     private final RestClient restClient = RestClient.create(API_BASE_URL);
     private final ConsoleService consoleService = new ConsoleService();
 
-    public BigDecimal viewCurrentBalance(int userId) {
+    public BigDecimal viewCurrentBalance(int accountId) {
         BigDecimal currentBalance = null;
         try {
             currentBalance = restClient.get()
-                    .uri(userId + "/balance")
+                    .uri(accountId + "/balance")
                     .retrieve()
                     .body(BigDecimal.class);
         } catch (RestClientResponseException | ResourceAccessException e) {
@@ -31,9 +33,33 @@ public class TenmoService {
         return currentBalance;
     }
 
-    public void viewTransferHistory() {
-        // TODO Auto-generated method stub
+    public void viewTransferHistory(int accountId) {
+        Transfer[] transferList = null;
+        try {
+            transferList = restClient.get()
+                    .uri(accountId + "/transferlist")
+                    .retrieve()
+                    .body(Transfer[].class);
+            for (Transfer transfer : transferList) {
+                System.out.println(transfer.toString(accountId));
+            }
+        } catch (RestClientResponseException | ResourceAccessException e) {
+            BasicLogger.log(e.getMessage());
+        }
 
+    }
+
+    public Transfer viewTransferById(int transferId) {
+        Transfer transfer = null;
+        try {
+            transfer = restClient.get()
+                    .uri("transfer/" + transferId)
+                    .retrieve()
+                    .body(Transfer.class);
+        } catch (RestClientResponseException | ResourceAccessException e) {
+            BasicLogger.log(e.getMessage());
+        }
+        return transfer;
     }
 
     public void viewPendingRequests() {
@@ -43,11 +69,11 @@ public class TenmoService {
 
     public Transfer sendBucks(Transfer transfer, AuthenticatedUser currentUser) {
         Transfer result = null;
-        if (transfer.getFromAccount() == transfer.getToAccount()){
+        /*if (transfer.getFromAccount() == transfer.getToAccount()){
             return null;
-        }
+        }*/
         try{
-            BigDecimal fromBalance = viewCurrentBalance(currentUser.getUser().getId());
+            BigDecimal fromBalance = viewCurrentBalance(transfer.getFromAccount());
             if ((fromBalance.doubleValue() >= transfer.getAmount().doubleValue()) && (transfer.getToAccount() != transfer.getFromAccount()) && (transfer.getAmount().doubleValue() > 0)){
                 result = restClient.post()
                         .uri("/transfer")
@@ -84,7 +110,7 @@ public class TenmoService {
         return accountId;
     }
 
-    public void displayAccounts(){
+    public void displayOtherAccounts(User currentUser){
         User[] users = restClient.get()
                 .uri("/listusers")
                 .retrieve()
@@ -92,8 +118,10 @@ public class TenmoService {
         System.out.println("Account Id\t\tUser");
         System.out.println("--------------------------------");
         for (User user : users){
-            for (int accountId : getAccountNumbersFromUser(user.getId())){
-                System.out.println(accountId + "\t\t\t" + user.getUsername());
+            if (!user.equals(currentUser)) {
+                for (int accountId : getAccountNumbersFromUser(user.getId())){
+                    System.out.println(accountId + "\t\t\t" + user.getUsername());
+                }
             }
 
         }

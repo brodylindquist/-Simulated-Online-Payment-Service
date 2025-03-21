@@ -45,7 +45,7 @@ public class JdbcAccountDao implements AccountDao{
         BigDecimal balance = null;
         String sql = "SELECT balance\n" +
                 "FROM account\n" +
-                "WHERE user_id = ?;";
+                "WHERE account_id = ?;";
         try {
             SqlRowSet results = jdbcTemplate.queryForRowSet(sql, accountId);
             if (results.next()) {

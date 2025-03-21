@@ -39,6 +39,7 @@ public class Transfer {
     }
 
     public Transfer(int id, int type, int status, int toAccount, int fromAccount, BigDecimal amount){
+        this.id = id;
         this.type = type;
         this.status = status;
         this.toAccount = toAccount;

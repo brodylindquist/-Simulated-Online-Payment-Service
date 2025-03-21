@@ -72,16 +72,30 @@ public class App {
             consoleService.printMainMenu();
             menuSelection = consoleService.promptForMenuSelection("Please choose an option: ");
             if (menuSelection == 1) {
-                BigDecimal currentBalance = tenmoService.viewCurrentBalance(currentUser.getUser().getId());
-                System.out.println("Your current account balance is: $" + currentBalance);
+                tenmoService.displayOwnAccounts(currentUser.getUser());
+//                int currentAccount = consoleService.promptForInt("Which account would you like to transfer from? ");
+//                BigDecimal currentBalance = tenmoService.viewCurrentBalance(currentAccount);
+//                System.out.println("Your current account balance is: $" + currentBalance);
             } else if (menuSelection == 2) {
-                tenmoService.viewTransferHistory();
+                tenmoService.displayOwnAccounts(currentUser.getUser());
+                int currentAccount = consoleService.promptForInt("Which account would you like to see the transfers from? ");
+                System.out.println("-------------------------------------------");
+                System.out.println("Transfers");
+                System.out.println("ID\t\tFrom/To\t\tAmount");
+                System.out.println("-------------------------------------------");
+                tenmoService.viewTransferHistory(currentAccount);
+                int transferId = consoleService.promptForInt("Please enter transfer ID to view details (0 to cancel): ");
+                if (transferId != 0) {
+                    tenmoService.viewTransferById(transferId).viewTransferDetails();
+                } else {
+                    continue;
+                }
             } else if (menuSelection == 3) {
                 tenmoService.viewPendingRequests();
             } else if (menuSelection == 4) {
                 tenmoService.displayOwnAccounts(currentUser.getUser());
                 int fromAccount = consoleService.promptForInt("Which account would you like to transfer from? ");
-                tenmoService.displayAccounts();
+                tenmoService.displayOtherAccounts(currentUser.getUser());
                 int toAccount = consoleService.promptForInt("Which account would you like to transfer to? ");
                 BigDecimal amount = consoleService.promptForBigDecimal("What is the amount? ");
                 Transfer transfer = new Transfer(2, 2, toAccount, fromAccount, amount);
