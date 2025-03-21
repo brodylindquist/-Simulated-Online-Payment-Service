@@ -92,7 +92,7 @@ public class JdbcAccountDao implements AccountDao{
         String sql = "INSERT INTO account (user_id, balance) " +
                 "VALUES (?, ?) RETURNING account_id;";
         try {
-            accountId = jdbcTemplate.queryForObject(sql, int.class, userId, 1000);
+            accountId = jdbcTemplate.queryForObject(sql, int.class, userId, 0);
         } catch (CannotGetJdbcConnectionException e) {
             throw new DaoException("Unable to connect to server or database", e);
         }

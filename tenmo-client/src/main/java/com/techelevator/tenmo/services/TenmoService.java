@@ -76,6 +76,7 @@ public class TenmoService {
                 .body(Transfer[].class);
         int[] fromUser = getAccountNumbersFromUser(user.getId());
         boolean anyPending = false;
+        ArrayList<Integer> validTransfersList = new ArrayList<>();
         for (Transfer transfer : transferList) {
             boolean fromAccountIsUser = false;
             for (int accountId : fromUser){
@@ -87,13 +88,21 @@ public class TenmoService {
             if (transfer.getStatus() == 1 && transfer.getType() == 1 && fromAccountIsUser) {
                 System.out.println(transfer.toString(transfer.getToAccount()));
                 anyPending = true;
+                validTransfersList.add(transfer.getId());
             }
+        }
+        int[] validTransfers = new int[validTransfersList.size()];
+        for (int i=0; i<validTransfersList.size(); i++){
+            validTransfers[i] = validTransfersList.get(i);
         }
         if (anyPending){
             int pendingTransfer = -1;
-            pendingTransfer = consoleService.promptForInt("Please enter transfer ID to approve or deny (0 to cancel): ");
+            while (!(checkIn(validTransfers, pendingTransfer)) && pendingTransfer != 0) {
+                pendingTransfer = consoleService.promptForInt("PLease enter transfer Id to approve or deny: ");
+            }
                 while(pendingTransfer != 0) {
                     Transfer updatedTransfer = viewTransferById(pendingTransfer);
+                    System.out.println(pendingTransfer);
                     String approval = "";
                     while ( !( approval.equalsIgnoreCase("y") || approval.equalsIgnoreCase("n") ) ) {
                         approval = consoleService.promptForString("Approve this transfer? (y/n): ");
@@ -133,14 +142,15 @@ public class TenmoService {
         Transfer result = null;
         try{
             BigDecimal fromBalance = viewCurrentBalance(transfer.getFromAccount());
-            if ((fromBalance.doubleValue() >= transfer.getAmount().doubleValue()) && (transfer.getToAccount() != transfer.getFromAccount()) && (transfer.getAmount().doubleValue() > 0)){
+            if ( ((fromBalance.doubleValue() >= transfer.getAmount().doubleValue()) || transfer.getStatus() != 2)
+                    && (transfer.getToAccount() != transfer.getFromAccount()) && (transfer.getAmount().doubleValue() > 0) ){
                 result = restClient.post()
                         .uri("/transfer")
                         .contentType(MediaType.APPLICATION_JSON)
                         .body(transfer)
                         .retrieve()
                         .body(Transfer.class);
-                System.out.println("Sending $" + transfer.getAmount() + " to " + transfer.getToAccount());
+                System.out.println("Sending transfer of " + transfer.getAmount() + " to " + transfer.getToAccount());
             } else {
                 System.out.println("Invalid Transfer");
             }
@@ -163,6 +173,47 @@ public class TenmoService {
             BasicLogger.log("something went wrong" + e.getMessage());
         }
         return accountId;
+    }
+
+    public int[] getTransferNumbersByAccount(int accountId){
+        Transfer[] transferIds = {};
+        int[] result = null;
+        try {
+            transferIds = restClient.get()
+                    .uri(accountId + "/transferlist")
+                    .retrieve()
+                    .body(Transfer[].class);
+            result = new int[transferIds.length];
+            for (int i=0; i<transferIds.length; i++){
+                result[i] = transferIds[i].getId();
+            }
+        } catch (RestClientResponseException | ResourceAccessException e) {
+            BasicLogger.log(e.getMessage());
+        } catch (Exception e){
+            BasicLogger.log("something went wrong" + e.getMessage());
+        }
+        return result;
+    }
+
+    public int[] getOtherAccounts(User currentUser){
+        User[] users = restClient.get()
+                .uri("/listusers")
+                .retrieve()
+                .body(User[].class);
+        ArrayList<Integer> accountIds = new ArrayList<>();
+        for (User user : users){
+            if (!user.equals(currentUser)) {
+                for (int accountId : getAccountNumbersFromUser(user.getId())){
+                    accountIds.add(accountId);
+                }
+            }
+
+        }
+        int[] result = new int[accountIds.size()];
+        for (int i=0; i<accountIds.size(); i++){
+            result[i] = accountIds.get(i);
+        }
+        return result;
     }
 
     public void displayOtherAccounts(User currentUser){
@@ -198,15 +249,26 @@ public class TenmoService {
     }
 
     public void createAccount(User user){
-        int newAccountId = restClient.post()
+        Integer newAccountId = restClient.post()
                 .uri("/createaccount")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(user.getId())
                 .retrieve()
-                .body(int.class);
+                .body(Integer.class);
         System.out.println("--------------------------------");
         System.out.println("Creating account");
         System.out.println("Account Id: " + newAccountId);
         System.out.println("--------------------------------");
+    }
+
+    public boolean checkIn (int[] array, int value){
+        boolean result = false;
+        for (int arrayValue : array){
+            if (arrayValue == value){
+                result = true;
+                break;
+            }
+        }
+        return result;
     }
 }
