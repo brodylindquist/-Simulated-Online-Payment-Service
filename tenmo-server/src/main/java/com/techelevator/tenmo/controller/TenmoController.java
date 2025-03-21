@@ -76,22 +76,28 @@ public class TenmoController {
     }
 
     @RequestMapping (path = "/transfer/{transferid}/approve", method = RequestMethod.PUT)
-    public boolean doPendingTransfer(@PathVariable int transferid){
+    public boolean doPendingTransfer(@PathVariable int transferid, @RequestBody Transfer updatedTransfer){
         Boolean result = false;
         if (jdbcTransferDao.getTransferById(transferid).getStatus() == 1){
-            Transfer transfer = jdbcTransferDao.getTransferById(transferid);
-            jdbcTransferDao.updateTransfer(transfer);
+            jdbcTransferDao.updateTransfer(updatedTransfer);
+            result = true;
         }
         return result;
     }
 
     @RequestMapping (path = "/transfer/{transferid}/deny", method = RequestMethod.PUT)
-    public boolean denyPendingTransfer(@PathVariable int transferid){
+    public boolean denyPendingTransfer(@PathVariable int transferid, @RequestBody Transfer updatedTransfer){
         Boolean result = false;
         if (jdbcTransferDao.getTransferById(transferid).getStatus() == 1){
-             Transfer transfer = jdbcTransferDao.getTransferById(transferid);
-            jdbcTransferDao.updateTransfer(transfer);
+            jdbcTransferDao.updateTransfer(updatedTransfer);
+            result = true;
         }
         return result;
+    }
+
+    @RequestMapping (path = "/createaccount", method = RequestMethod.POST)
+    public int createAccount(@RequestBody int userid) {
+        int newAccountId = jdbcAccountDao.createAccount(userid);
+        return newAccountId;
     }
 }

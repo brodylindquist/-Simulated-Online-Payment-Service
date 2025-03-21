@@ -93,20 +93,30 @@ public class TenmoService {
             int pendingTransfer = -1;
             pendingTransfer = consoleService.promptForInt("Please enter transfer ID to approve or deny (0 to cancel): ");
                 while(pendingTransfer != 0) {
-                    viewTransferById(pendingTransfer).setStatus(2);
+                    Transfer updatedTransfer = viewTransferById(pendingTransfer);
                     String approval = "";
                     while ( !( approval.equalsIgnoreCase("y") || approval.equalsIgnoreCase("n") ) ) {
                         approval = consoleService.promptForString("Approve this transfer? (y/n): ");
                     }
                     try{
                         if (approval.equalsIgnoreCase("y")) {
-                            Boolean x = restClient.put()
-                                    .uri("/transfer/" + pendingTransfer + "/approve")
-                                    .retrieve()
-                                    .body(Boolean.class);
+                            if (updatedTransfer.getAmount().compareTo(viewCurrentBalance(updatedTransfer.getFromAccount())) <= 0) {
+                                updatedTransfer.setStatus(2);
+                                Boolean x = restClient.put()
+                                        .uri("/transfer/" + pendingTransfer + "/approve")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .body(updatedTransfer)
+                                        .retrieve()
+                                        .body(Boolean.class);
+                            } else {
+                                System.out.println("Error: Insufficient funds in account");
+                            }
                         } else {
+                            updatedTransfer.setStatus(3);
                             Boolean x = restClient.put()
                                     .uri("/transfer/" + pendingTransfer + "/deny")
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .body(updatedTransfer)
                                     .retrieve()
                                     .body(Boolean.class);
                         }
@@ -130,6 +140,7 @@ public class TenmoService {
                         .body(transfer)
                         .retrieve()
                         .body(Transfer.class);
+                System.out.println("Sending $" + transfer.getAmount() + " to " + transfer.getToAccount());
             } else {
                 System.out.println("Invalid Transfer");
             }
@@ -176,16 +187,26 @@ public class TenmoService {
                 .uri("/listaccounts")
                 .retrieve()
                 .body(Account[].class);
+        System.out.println("--------------------------------");
         System.out.println("Account Id\t\tBalance");
         System.out.println("--------------------------------");
         for (Account account : accounts){
             if(account.getUserId() == user.getId()) {
-                System.out.println(account.getAccountId() + "\t\t" + account.getBalance());
+                System.out.println(account.getAccountId() + "\t\t\t$" + account.getBalance());
             }
         }
     }
 
-    public void createAccount(){
-        //todo
+    public void createAccount(User user){
+        int newAccountId = restClient.post()
+                .uri("/createaccount")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(user.getId())
+                .retrieve()
+                .body(int.class);
+        System.out.println("--------------------------------");
+        System.out.println("Creating account");
+        System.out.println("Account Id: " + newAccountId);
+        System.out.println("--------------------------------");
     }
 }

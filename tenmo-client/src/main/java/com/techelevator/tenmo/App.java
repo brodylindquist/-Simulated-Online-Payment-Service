@@ -72,9 +72,6 @@ public class App {
             menuSelection = consoleService.promptForMenuSelection("Please choose an option: ");
             if (menuSelection == 1) {
                 tenmoService.displayOwnAccounts(currentUser.getUser());
-//                int currentAccount = consoleService.promptForInt("Which account would you like to transfer from? ");
-//                BigDecimal currentBalance = tenmoService.viewCurrentBalance(currentAccount);
-//                System.out.println("Your current account balance is: $" + currentBalance);
             } else if (menuSelection == 2) {
                 tenmoService.displayOwnAccounts(currentUser.getUser());
                 int currentAccount = consoleService.promptForInt("Which account would you like to see the transfers from? ");
@@ -99,7 +96,6 @@ public class App {
                 BigDecimal amount = consoleService.promptForBigDecimal("What is the amount? ");
                 Transfer transfer = new Transfer(2, 2, toAccount, fromAccount, amount);
                 tenmoService.sendBucks(transfer);
-                System.out.println("Sending $" + amount + " to " + toAccount);
             } else if (menuSelection == 5) {
                 tenmoService.displayOwnAccounts(currentUser.getUser());
                 int toAccount = consoleService.promptForInt("Which account would you like to send to? ");
@@ -108,7 +104,7 @@ public class App {
                 BigDecimal amount = consoleService.promptForBigDecimal("What is the amount? ");
                 tenmoService.sendBucks(new Transfer(1, 1, toAccount, fromAccount, amount));
             }else if (menuSelection == 6) {
-                tenmoService.createAccount();
+                tenmoService.createAccount(currentUser.getUser());
             } else if (menuSelection == 0) {
                 continue;
             } else {

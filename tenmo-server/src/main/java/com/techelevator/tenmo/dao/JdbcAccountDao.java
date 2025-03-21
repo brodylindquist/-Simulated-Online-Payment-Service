@@ -86,4 +86,16 @@ public class JdbcAccountDao implements AccountDao{
         }
         return result;
     }
+
+    public int createAccount(int userId) {
+        int accountId;
+        String sql = "INSERT INTO account (user_id, balance) " +
+                "VALUES (?, ?) RETURNING account_id;";
+        try {
+            accountId = jdbcTemplate.queryForObject(sql, int.class, userId, 1000);
+        } catch (CannotGetJdbcConnectionException e) {
+            throw new DaoException("Unable to connect to server or database", e);
+        }
+        return accountId;
+    }
 }

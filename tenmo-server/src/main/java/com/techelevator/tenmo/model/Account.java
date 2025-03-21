@@ -30,4 +30,9 @@ public class Account {
         this.accountId = accountId;
         this.userId = userId;
     }
+
+    public Account(BigDecimal balance, int userId) {
+        this.balance = balance;
+        this.userId = userId;
+    }
 }
